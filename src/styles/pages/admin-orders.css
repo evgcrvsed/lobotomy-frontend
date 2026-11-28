@@ -62,6 +62,21 @@
 .admin-order__status--ready { background-color: var(--status-ready-bg); color: var(--status-ready-fg); }
 .admin-order__status--delivered { background-color: var(--status-delivered-bg); color: var(--status-delivered-fg); }
 .admin-order__status--cancelled { background-color: var(--status-cancelled-bg); color: var(--status-cancelled-fg); }
+.admin-order__status--awaiting { background-color: var(--status-awaiting-bg); color: var(--status-awaiting-fg); }
+
+/* Плашка «подтвердите оплату в Т-Банке»: срок у продавца — 3 дня, пропускать нельзя */
+.admin-alert {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-left: 3px solid var(--status-awaiting-fg);
+    border-radius: 6px;
+    background-color: var(--status-awaiting-bg);
+    color: var(--status-awaiting-fg);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-alert b { font-weight: 600; }
 
 /* ---- Тело карточки ---- */
 .admin-order__body {

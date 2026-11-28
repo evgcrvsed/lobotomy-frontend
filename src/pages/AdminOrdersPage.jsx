@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { errorTextFrom } from '../api/errors'
-import { ORDER_STATUS_LABELS, deliveryLabels, formatDateTime, formatPrice } from '../constants'
+import {
+  CONFIRM_HOLD_DAYS,
+  ORDER_STATUS_LABELS,
+  deliveryLabels,
+  formatDateTime,
+  formatPrice,
+  orderStatusKey,
+  plural,
+} from '../constants'
 import '../styles/pages/admin.css'
 import '../styles/pages/admin-orders.css'
 
@@ -11,6 +19,8 @@ import '../styles/pages/admin-orders.css'
 // в backend/services/order_service.py)
 const FILTERS = [
   { id: 'all', label: 'Все' },
+  // оплата заблокирована банком и ждёт, пока её подтвердят в кабинете Т-Банка
+  { id: 'awaiting', label: 'Ждут подтверждения' },
   { id: 'paid', label: 'В работе' },
   { id: 'shipped', label: 'Отправленные' },
   { id: 'ready', label: 'Готовы к выдаче' },
@@ -177,7 +187,11 @@ export default function AdminOrdersPage() {
   // при поиске показываем найденное (там бывают и вручённые, и отменённые),
   // иначе — заказы в работе; фильтр по статусу применяется к тому, что на экране
   const shown = results ?? orders
-  const visible = filter === 'all' ? shown : shown.filter((o) => o.status === filter)
+  // orderStatusKey, а не status: «ждут подтверждения» в базе — тоже pending,
+  // и без этого они попали бы в «Ожидают оплаты» вперемешку с брошенными
+  const visible = filter === 'all' ? shown : shown.filter((o) => orderStatusKey(o) === filter)
+  // считаем по списку в работе, а не по результатам поиска: плашка про то, что ждёт действий
+  const awaitingCount = orders.filter((o) => orderStatusKey(o) === 'awaiting').length
 
   return (
     <div className="admin-page">
@@ -247,6 +261,19 @@ export default function AdminOrdersPage() {
         ))}
       </div>
 
+      {awaitingCount > 0 && (
+        <p className="admin-alert">
+          <b>
+            {awaitingCount} {plural(awaitingCount, 'заказ ждёт', 'заказа ждут', 'заказов ждут')} подтверждения
+            оплаты.
+          </b>{' '}
+          Банк заблокировал деньги покупателя (так приходят Долями) — подтвердите списание в
+          личном кабинете Т-Банка. На это {CONFIRM_HOLD_DAYS}{' '}
+          {plural(CONFIRM_HOLD_DAYS, 'день', 'дня', 'дней')}, включая день оплаты, потом деньги
+          вернутся покупателю. «Отметить оплаченным вручную» тут не поможет: деньги списывает только банк.
+        </p>
+      )}
+
       <p className="admin-orders__note">
         {results
           ? 'Поиск идёт по всем заказам, включая вручённые и отменённые.'
@@ -282,8 +309,8 @@ export default function AdminOrdersPage() {
                   <Link to={`/admin/orders/${order.number}`} className="btn btn--outline">
                     Редактировать
                   </Link>
-                  <span className={`admin-order__status admin-order__status--${order.status}`}>
-                    {ORDER_STATUS_LABELS[order.status] ?? order.status}
+                  <span className={`admin-order__status admin-order__status--${orderStatusKey(order)}`}>
+                    {ORDER_STATUS_LABELS[orderStatusKey(order)] ?? order.status}
                   </span>
                 </div>
               </header>

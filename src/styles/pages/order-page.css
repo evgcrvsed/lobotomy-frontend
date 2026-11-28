@@ -29,6 +29,7 @@
 .order-page__status-badge--ready { background-color: var(--status-ready-bg); color: var(--status-ready-fg); }
 .order-page__status-badge--delivered { background-color: var(--status-delivered-bg); color: var(--status-delivered-fg); }
 .order-page__status-badge--cancelled { background-color: var(--status-cancelled-bg); color: var(--status-cancelled-fg); }
+.order-page__status-badge--awaiting { background-color: var(--status-awaiting-bg); color: var(--status-awaiting-fg); }
 
 /* Поля только для чтения */
 .checkout__input[readonly] {

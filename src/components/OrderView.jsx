@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { errorTextFrom } from '../api/errors'
-import { ORDER_STATUS_LABELS, formatDateTime, formatPrice } from '../constants'
+import { ORDER_STATUS_LABELS, formatDateTime, formatPrice, orderStatusKey } from '../constants'
 import '../styles/pages/orders.css'
 
 export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
@@ -32,8 +32,8 @@ export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
         ) : (
           <span className="order-view__number">Заказ {order.number}</span>
         )}
-        <span className={`order-view__status order-view__status--${order.status}`}>
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
+        <span className={`order-view__status order-view__status--${orderStatusKey(order)}`}>
+          {ORDER_STATUS_LABELS[orderStatusKey(order)] ?? order.status}
         </span>
       </div>
 
@@ -70,7 +70,14 @@ export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
         </p>
       )}
 
-      {order.status === 'pending' && (
+      {/* Деньги уже заблокированы — повторная оплата заблокировала бы их второй раз,
+          поэтому кнопки нет (бэкенд такой платёж тоже не заведёт) */}
+      {order.status === 'pending' && order.awaiting_confirmation && (
+        <p className="order-view__note">
+          Оплата получена и ждёт подтверждения магазином — платить ещё раз не нужно.
+        </p>
+      )}
+      {order.status === 'pending' && !order.awaiting_confirmation && (
         <button className="order-view__pay" type="button" onClick={pay} disabled={paying}>
           {paying ? 'Переходим к оплате...' : 'Оплатить'}
         </button>

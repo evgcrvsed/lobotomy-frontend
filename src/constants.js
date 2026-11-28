@@ -19,7 +19,19 @@ export const ORDER_STATUS_LABELS = {
   ready: 'Готов к выдаче',
   delivered: 'Вручён',
   cancelled: 'Отменён',
+  // не статус из базы, а вид pending — см. orderStatusKey
+  awaiting: 'Оплата на подтверждении',
 }
+
+/** Каким статусом показывать заказ.
+ *  Если банк заблокировал деньги и ждёт, пока магазин подтвердит списание
+ *  в кабинете Т-Банка (так приходят Долями), заказ в базе остаётся pending.
+ *  Но «Ожидает оплаты» тут неправда — покупатель уже заплатил. */
+export const orderStatusKey = (order) =>
+  order.status === 'pending' && order.awaiting_confirmation ? 'awaiting' : order.status
+
+/** Сколько у продавца времени подтвердить заблокированную оплату — дальше холд снимается */
+export const CONFIRM_HOLD_DAYS = 3
 
 // Откуда пришёл посетитель. Ключи и порядок — те же, что в SOURCE_RULES
 // в backend/services/visit_service.py.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, imageUrl } from '../api/client'
 import SupportLink from '../components/SupportLink'
-import { ORDER_STATUS_LABELS, deliveryTexts, formatDateTime, formatPrice, plural } from '../constants'
+import { ORDER_STATUS_LABELS, deliveryTexts, orderStatusKey, formatDateTime, formatPrice, plural } from '../constants'
 import '../styles/pages/checkout.css'
 import '../styles/pages/order-page.css'
 import '../styles/pages/orders.css'
@@ -94,8 +94,8 @@ export default function OrderPage() {
     <div className="checkout">
       <nav className="checkout__breadcrumbs">
         <Link to="/">Главная</Link>/Заказ {order.number}
-        <span className={`order-page__status-badge order-page__status-badge--${order.status}`}>
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
+        <span className={`order-page__status-badge order-page__status-badge--${orderStatusKey(order)}`}>
+          {ORDER_STATUS_LABELS[orderStatusKey(order)] ?? order.status}
         </span>
       </nav>
 

@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, imageUrl } from '../api/client'
 import { errorTextFrom } from '../api/errors'
-import { ORDER_STATUS_LABELS, deliveryTexts, formatDateTime, formatPrice, plural } from '../constants'
+import {
+  CONFIRM_HOLD_DAYS,
+  ORDER_STATUS_LABELS,
+  deliveryTexts,
+  formatDateTime,
+  formatPrice,
+  orderStatusKey,
+  plural,
+} from '../constants'
 import '../styles/pages/admin.css'
 import '../styles/pages/checkout.css'
 import '../styles/pages/order-page.css'
@@ -62,6 +70,8 @@ export default function AdminOrderEditPage() {
   if (state === 'loading') return <p className="order-page__status">Загрузка...</p>
   if (state === 'notfound') return <p className="order-page__status">Заказ не найден</p>
 
+  // банк держит деньги и ждёт, пока продавец подтвердит списание в кабинете Т-Банка
+  const awaiting = orderStatusKey(order) === 'awaiting'
   const texts = deliveryTexts(methods, form.delivery_method)
   const fields = [
     { key: 'full_name', label: 'ФИО', placeholder: 'Иванов Иван Иванович' },
@@ -196,7 +206,10 @@ export default function AdminOrderEditPage() {
     // и подтвердить платёж, если покупатель придёт с претензией, будет нечем
     const paidWarning = ['paid', 'shipped', 'ready', 'delivered'].includes(order.status)
       ? '\n\nЗаказ оплачен: журнал оплаты удалится вместе с ним, подтвердить платёж будет нечем.'
-      : ''
+      : awaiting
+        ? '\n\nБанк держит деньги покупателя по этому заказу. Сначала подтвердите или отмените ' +
+          'оплату в кабинете Т-Банка — после удаления журнал оплаты пропадёт.'
+        : ''
     if (!confirm(`Удалить заказ ${order.number} без возможности восстановить?${paidWarning}`)) return
 
     setDeleting(true)
@@ -222,10 +235,19 @@ export default function AdminOrderEditPage() {
     <div className="checkout">
       <nav className="checkout__breadcrumbs">
         <Link to="/admin/orders">Заказы</Link>/{order.number}
-        <span className={`order-page__status-badge order-page__status-badge--${order.status}`}>
-          {ORDER_STATUS_LABELS[order.status] ?? order.status}
+        <span className={`order-page__status-badge order-page__status-badge--${orderStatusKey(order)}`}>
+          {ORDER_STATUS_LABELS[orderStatusKey(order)] ?? order.status}
         </span>
       </nav>
+
+      {awaiting && (
+        <p className="admin-alert">
+          <b>Оплата ждёт вашего подтверждения.</b> Банк заблокировал деньги покупателя (так
+          приходят Долями) — подтвердите списание в личном кабинете Т-Банка в течение{' '}
+          {CONFIRM_HOLD_DAYS} {plural(CONFIRM_HOLD_DAYS, 'дня', 'дней', 'дней')}, включая день оплаты,
+          иначе деньги вернутся покупателю. После подтверждения заказ сам перейдёт в «В работе».
+        </p>
+      )}
 
       <div className="checkout__grid">
         <section className="checkout__form">
@@ -310,7 +332,7 @@ export default function AdminOrderEditPage() {
                   <span className="checkout-item__price">{formatPrice(item.price * item.qty)}</span>
                   {/* убрать вещь из заказа — не путать с удалением заказа целиком ниже.
                       Последнюю позицию бэкенд убрать не даст: заказ без вещей не заказ */}
-                  {order.items.length > 1 && (
+                  {order.items.length > 1 && !awaiting && (
                     <button
                       className="checkout-item__remove"
                       type="button"
@@ -403,9 +425,22 @@ export default function AdminOrderEditPage() {
             })}
           </div>
 
-          <button className="btn btn--outline admin-order__add-item" type="button" onClick={addRow} disabled={!products.length}>
-            + Добавить товар
-          </button>
+          {/* Банк держит деньги на сумму заказа и подтвердит списание на неё же:
+              поменяй состав сейчас — оплата не сойдётся с заказом (бэкенд не даст) */}
+          {awaiting ? (
+            <p className="admin-order__hint">
+              Состав заказа менять нельзя, пока оплата ждёт подтверждения в Т-Банке.
+            </p>
+          ) : (
+            <button
+              className="btn btn--outline admin-order__add-item"
+              type="button"
+              onClick={addRow}
+              disabled={!products.length}
+            >
+              + Добавить товар
+            </button>
+          )}
           {addedTotal > 0 && (
             <p className="admin-order__hint">
               Доплата {formatPrice(addedTotal)} — счёт заказа уже оплачен, деньги за дозаказ нужно
@@ -446,8 +481,11 @@ export default function AdminOrderEditPage() {
       <PaymentLog
         payments={payments}
         // отметить вручную можно только то, что банк ещё не подтвердил;
-        // отменённый — это протухший неоплаченный, деньги могли прийти и после
-        canMarkPaid={['pending', 'cancelled'].includes(order.status)}
+        // отменённый — это протухший неоплаченный, деньги могли прийти и после.
+        // Заблокированную оплату — нельзя: отметка не спишет деньги, холд снимется,
+        // и заказ останется «оплаченным» без денег
+        canMarkPaid={['pending', 'cancelled'].includes(order.status) && !order.awaiting_confirmation}
+        awaiting={awaiting}
         marking={markingPaid}
         onMarkPaid={markPaidManually}
       />
@@ -477,6 +515,12 @@ const ATTEMPT_LABELS = {
   confirmed: 'оплачена',
   failed: 'банк отклонил',
   manual: 'отмечена вручную',
+  // Долями: деньги заблокированы, списание надо подтвердить в кабинете Т-Банка за 3 дня
+  authorized: 'ждёт подтверждения в Т-Банке',
+  released: 'не подтвердили — холд снят',
+  closed: 'банк закрыл платёж',
+  // банк списал, а мы не засчитали — сколько пришло, видно в уведомлении ниже
+  mismatch: 'списана, но сумма не сошлась',
 }
 
 const kopecks = (value) => (value === null || value === undefined ? '—' : formatPrice(value / 100))
@@ -484,7 +528,7 @@ const kopecks = (value) => (value === null || value === undefined ? '—' : form
 /** Журнал оплаты: с чем мы ходили в Т-Банк и что он присылал в ответ.
  *  Нужен, когда покупатель говорит «деньги списались» — по PaymentId и номеру
  *  заказа платёж ищется в личном кабинете банка. */
-function PaymentLog({ payments, canMarkPaid, marking, onMarkPaid }) {
+function PaymentLog({ payments, canMarkPaid, awaiting, marking, onMarkPaid }) {
   if (payments === undefined || payments === null) {
     return (
       <section className="payment-log">
@@ -511,7 +555,10 @@ function PaymentLog({ payments, canMarkPaid, marking, onMarkPaid }) {
       <div className="payment-log__summary">
         <div className="payment-log__fact">
           <span>Статус заказа</span>
-          <b>{ORDER_STATUS_LABELS[payments.status] ?? payments.status}</b>
+          <b>
+            {ORDER_STATUS_LABELS[awaiting && payments.status === 'pending' ? 'awaiting' : payments.status] ??
+              payments.status}
+          </b>
         </div>
         <div className="payment-log__fact">
           <span>Сумма заказа</span>

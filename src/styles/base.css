@@ -63,6 +63,8 @@ img {
     --status-ready-bg:     #fdf3dd;  --status-ready-fg:     #8a6318;
     --status-delivered-bg: #eae7f7;  --status-delivered-fg: #4b3f8f;
     --status-cancelled-bg: #faece7;  --status-cancelled-fg: #993c1d;
+    /* оплата заблокирована, ждёт подтверждения магазином — требует действия, поэтому яркий */
+    --status-awaiting-bg:  #ffe9d1;  --status-awaiting-fg:  #9a4a00;
 
     /* ---- Тени ---- */
     --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06),

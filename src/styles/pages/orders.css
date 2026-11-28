@@ -178,6 +178,15 @@
 .order-view__status--ready { background-color: var(--status-ready-bg); color: var(--status-ready-fg); }
 .order-view__status--delivered { background-color: var(--status-delivered-bg); color: var(--status-delivered-fg); }
 .order-view__status--cancelled { background-color: var(--status-cancelled-bg); color: var(--status-cancelled-fg); }
+.order-view__status--awaiting { background-color: var(--status-awaiting-bg); color: var(--status-awaiting-fg); }
+
+/* Вместо кнопки «Оплатить», когда деньги уже заблокированы и ждут магазин */
+.order-view__note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--color-gray);
+    line-height: 1.5;
+}
 
 .order-view__items {
     display: flex;
