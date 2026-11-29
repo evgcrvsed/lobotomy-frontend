@@ -4,12 +4,12 @@
    ============================================================ */
 
 /* ---- Карточка изделия ---- */
-.stock-group {
+.stock-card {
     background-color: var(--color-white);
 }
 
 /* Вся шапка — одна кнопка: раскрыть можно щелчком по любому месту */
-.stock-group__head {
+.stock-card__head {
     display: grid;
     grid-template-columns: 72px minmax(0, 1fr) auto 12px;
     align-items: center;
@@ -25,32 +25,31 @@
     transition: background-color 0.12s ease;
 }
 
-.stock-group__head:hover { background-color: var(--color-bg); }
+.stock-card__head:hover { background-color: var(--color-bg); }
 
-.stock-group__head:focus-visible {
+.stock-card__head:focus-visible {
     outline: none;
     box-shadow: inset 0 0 0 2px var(--color-black);
 }
 
-.stock-group__img {
+.stock-card__img {
     width: 72px;
     height: 72px;
     overflow: hidden;
     background-color: var(--color-placeholder-2);
 }
 
-.stock-group__img img,
-.stock-variant__img img {
+.stock-card__img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.stock-group__text {
+.stock-card__text {
     min-width: 0;
 }
 
-.stock-group__name {
+.stock-card__name {
     display: block;
     font-size: 14px;
     font-weight: 500;
@@ -62,7 +61,7 @@
 
 /* flex, а не строка текста: на узком экране бейдж «скрыт» переносится целиком
    и встаёт ровно под коллекцией, а не с отступом посреди строки */
-.stock-group__meta {
+.stock-card__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -76,21 +75,21 @@
 }
 
 /* отступ слева у бейджа из admin.css здесь не нужен — его даёт gap */
-.stock-group__meta .admin-row__badge { margin-left: 0; }
+.stock-card__meta .admin-row__badge { margin-left: 0; }
 
-.stock-group__total {
+.stock-card__total {
     font-size: 14px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-.stock-group__total--zero { color: var(--color-muted); }
+.stock-card__total--zero { color: var(--color-muted); }
 
 /* Внутри свёрнутой карточки что-то не сохранилось — видно и без раскрытия */
-.stock-group--failed .stock-group__total { color: var(--color-danger); }
+.stock-card--failed .stock-card__total { color: var(--color-danger); }
 
-.stock-group--failed .stock-group__total::before {
+.stock-card--failed .stock-card__total::before {
     content: '';
     display: inline-block;
     width: 6px;
@@ -101,70 +100,24 @@
     background-color: var(--color-danger);
 }
 
-.stock-group__chevron {
+.stock-card__chevron {
     width: 12px;
     height: 8px;
     color: var(--color-muted);
     transition: transform var(--transition-fast);
 }
 
-.stock-group--open .stock-group__chevron { transform: rotate(180deg); }
+.stock-card--open .stock-card__chevron { transform: rotate(180deg); }
 
-/* Снято с витрины целиком — как в каталоге: приглушаем фото и название */
-.stock-group--hidden .stock-group__img,
-.stock-group--hidden .stock-group__name {
+/* Снято с витрины — как в каталоге: приглушаем фото и название */
+.stock-card--hidden .stock-card__img,
+.stock-card--hidden .stock-card__name {
     opacity: 0.4;
 }
 
 /* Отступ слева — под фото в шапке: размеры начинаются ровно под названием */
-.stock-group__panel {
+.stock-card__panel {
     padding: 4px 20px 22px 112px;
-}
-
-/* ---- Цвет внутри карточки ---- */
-.stock-variant + .stock-variant {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--color-border);
-}
-
-.stock-variant__head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.stock-variant__img {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    overflow: hidden;
-    background-color: var(--color-placeholder-2);
-}
-
-.stock-variant__color {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-black);
-}
-
-/* Бейдж «скрыт» — такой же, как в шапке карточки: там он наследует заглавные
-   буквы от подписи коллекции. Отступ слева из admin.css здесь даёт gap */
-.stock-variant__head .admin-row__badge {
-    margin-left: 0;
-    font-weight: 500;
-    text-transform: uppercase;
-}
-
-.stock-variant--hidden .stock-variant__img { opacity: 0.4; }
-
-.stock-variant__total {
-    margin-left: auto;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--color-muted);
 }
 
 /* ---- Размеры ---- */
@@ -309,25 +262,25 @@
 }
 
 @media (max-width: 768px) {
-    .stock-group__head {
+    .stock-card__head {
         grid-template-columns: 56px minmax(0, 1fr) auto 12px;
         gap: 14px;
         padding: 12px 16px;
     }
 
-    .stock-group__img {
+    .stock-card__img {
         width: 56px;
         height: 56px;
     }
 
     /* На телефоне название переносится, а не обрезается: у «zip-hoodie Acedia black»
        и «…beige» цвет только в хвосте названия, и обрезанные они неотличимы */
-    .stock-group__name {
+    .stock-card__name {
         white-space: normal;
         overflow-wrap: anywhere;
     }
 
-    .stock-group__panel { padding: 4px 16px 18px; }
+    .stock-card__panel { padding: 4px 16px 18px; }
 
     /* две клетки в ряд на 375px: шире зазор — и вторая уезжает на новую строку */
     .stock-sizes { gap: 14px 12px; }

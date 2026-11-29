@@ -13,7 +13,6 @@ const MAX_QUANTITY = 100_000
 const cellKey = (productId, size) => `${productId}:${size}`
 
 const sizeLabel = (size) => size || 'Без размера'
-const colorLabel = (variant) => variant.color?.trim() || 'Без цвета'
 
 /** Копия множества без ключа; если ключа и не было — то же самое множество,
  *  чтобы React не перерисовывал страницу впустую. */
@@ -22,22 +21,6 @@ function withoutKey(set, key) {
   const next = new Set(set)
   next.delete(key)
   return next
-}
-
-/** Цвета у нас — отдельные товары с одинаковым названием (футболка чёрная и белая).
- *  На складе это одна вещь, поэтому они собираются в одну карточку. Коллекция —
- *  часть ключа: одноимённые вещи из разных коллекций — разные изделия.
- *  Карточки идут в порядке каталога — по первому товару группы. */
-function groupByName(products) {
-  const groups = new Map()
-  for (const product of products) {
-    const key = `${product.collection_id}:${product.name.trim().toLowerCase()}`
-    if (!groups.has(key)) {
-      groups.set(key, { key, name: product.name, collectionId: product.collection_id, variants: [] })
-    }
-    groups.get(key).variants.push(product)
-  }
-  return [...groups.values()]
 }
 
 // Сохранения, которые ещё летят на сервер. Живут в модуле, а не в странице: со склада
@@ -139,7 +122,7 @@ export default function AdminStockPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [activeCollectionId, setActiveCollectionId] = useState(null)
-  const [open, setOpen] = useState(() => new Set()) // ключи раскрытых карточек
+  const [open, setOpen] = useState(() => new Set()) // id товаров с раскрытой карточкой
   const [quantities, setQuantities] = useState({}) // клетка -> число на экране
   const [saving, setSaving] = useState(() => new Set()) // клетки, чьё число сейчас летит на сервер
   const [failed, setFailed] = useState(() => new Set()) // клетки, которые не сохранились
@@ -288,11 +271,11 @@ export default function AdminStockPage() {
     if (conflict) reloadStock()
   }
 
-  function toggle(key) {
+  function toggle(productId) {
     setOpen((set) => {
       const next = new Set(set)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
+      if (next.has(productId)) next.delete(productId)
+      else next.add(productId)
       return next
     })
   }
@@ -301,23 +284,24 @@ export default function AdminStockPage() {
     return collections.find((c) => c.id === id)?.name ?? ''
   }
 
-  const variantTotal = (variant) =>
-    variant.sizes.reduce((sum, s) => sum + (quantities[cellKey(variant.product_id, s.size)] ?? 0), 0)
+  const productTotal = (product) =>
+    product.sizes.reduce((sum, s) => sum + (quantities[cellKey(product.product_id, s.size)] ?? 0), 0)
 
-  const groups = groupByName(
+  // Порядок — тот, что выставлен в каталоге: бэкенд отдаёт товары по sort_order,
+  // а при равных — по id, ровно как список на странице каталога
+  const visible =
     activeCollectionId === null ? products : products.filter((p) => p.collection_id === activeCollectionId)
-  )
 
-  /** withColor — в карточке несколько цветов: тогда одинаковые «Mini» различает
-   *  только цвет, и скринридер должен его называть */
-  function renderSizes(variant, withColor) {
+  function renderSizes(product) {
     return (
       <div className="stock-sizes">
-        {variant.sizes.map((s) => {
-          const key = cellKey(variant.product_id, s.size)
+        {product.sizes.map((s) => {
+          const key = cellKey(product.product_id, s.size)
           const value = quantities[key] ?? 0
           const label = sizeLabel(s.size)
-          const fullLabel = [variant.name, withColor && colorLabel(variant), label].filter(Boolean).join(', ')
+          // Для скринридера — с названием и цветом: футболки разного цвета идут
+          // отдельными карточками с одинаковым названием, и «Mini» без цвета не различить
+          const fullLabel = [product.name, product.color?.trim(), label].filter(Boolean).join(', ')
           const classes = [
             'stock-size',
             value === 0 && 'stock-size--empty',
@@ -331,8 +315,8 @@ export default function AdminStockPage() {
               <QuantityStepper
                 value={value}
                 label={fullLabel}
-                onStep={(delta) => step(variant, s.size, delta)}
-                onSet={(next) => setQuantity(variant, s.size, next)}
+                onStep={(delta) => step(product, s.size, delta)}
+                onSet={(next) => setQuantity(product, s.size, next)}
               />
               {!s.in_catalog && (
                 <span
@@ -386,78 +370,59 @@ export default function AdminStockPage() {
       <div className="admin-list">
         {loading && <p className="admin-empty">Загрузка...</p>}
         {!loading && loadError && <p className="admin-empty">{loadError}</p>}
-        {!loading && !loadError && groups.length === 0 && <p className="admin-empty">Нет изделий</p>}
+        {!loading && !loadError && visible.length === 0 && <p className="admin-empty">Нет изделий</p>}
         {!loading &&
           !loadError &&
-          groups.map((group) => {
-            const isOpen = open.has(group.key)
-            const { variants } = group
-            // фото с витрины, а не со скрытого товара: скрытый — чаще старая партия
-            const cover = (variants.find((v) => !v.is_hidden && v.image) ?? variants.find((v) => v.image))?.image
-            const colors = [...new Set(variants.map((v) => v.color?.trim()).filter(Boolean))]
-            const allHidden = variants.every((v) => v.is_hidden)
-            const total = variants.reduce((sum, v) => sum + variantTotal(v), 0)
+          visible.map((product) => {
+            const isOpen = open.has(product.product_id)
+            const total = productTotal(product)
             // свёрнутая карточка тоже должна показывать, что внутри что-то не сохранилось
-            const hasFailed = variants.some((v) => v.sizes.some((s) => failed.has(cellKey(v.product_id, s.size))))
-            // из id товара, а не из ключа группы: в названии пробелы и кавычки,
-            // а id с пробелом невалиден и рвёт aria-controls
-            const panelId = `stock-panel-${variants[0].product_id}`
-            const meta = [getCollectionName(group.collectionId), colors.join(', ')].filter(Boolean).join(' · ')
+            const hasFailed = product.sizes.some((s) => failed.has(cellKey(product.product_id, s.size)))
+            const panelId = `stock-panel-${product.product_id}`
+            // цвет — в подписи: одноимённые товары разного цвета только им и различаются
+            const meta = [getCollectionName(product.collection_id), product.color?.trim()]
+              .filter(Boolean)
+              .join(' · ')
             const classes = [
-              'stock-group',
-              isOpen && 'stock-group--open',
-              allHidden && 'stock-group--hidden',
-              hasFailed && 'stock-group--failed',
+              'stock-card',
+              isOpen && 'stock-card--open',
+              product.is_hidden && 'stock-card--hidden',
+              hasFailed && 'stock-card--failed',
             ]
 
             return (
-              <div key={group.key} className={classes.filter(Boolean).join(' ')}>
+              <div key={product.product_id} className={classes.filter(Boolean).join(' ')}>
                 <button
                   type="button"
-                  className="stock-group__head"
+                  className="stock-card__head"
                   aria-expanded={isOpen}
                   aria-controls={isOpen ? panelId : undefined}
-                  onClick={() => toggle(group.key)}
+                  onClick={() => toggle(product.product_id)}
                 >
-                  <span className="stock-group__img">{cover && <img src={imageUrl(cover)} alt="" />}</span>
-                  <span className="stock-group__text">
-                    <span className="stock-group__name">{group.name}</span>
-                    <span className="stock-group__meta">
+                  <span className="stock-card__img">
+                    {product.image && <img src={imageUrl(product.image)} alt="" />}
+                  </span>
+                  <span className="stock-card__text">
+                    <span className="stock-card__name">{product.name}</span>
+                    <span className="stock-card__meta">
                       {meta}
-                      {allHidden && <span className="admin-row__badge">скрыт</span>}
+                      {product.is_hidden && <span className="admin-row__badge">скрыт</span>}
                     </span>
                   </span>
                   <span
-                    className={`stock-group__total${total === 0 ? ' stock-group__total--zero' : ''}`}
+                    className={`stock-card__total${total === 0 ? ' stock-card__total--zero' : ''}`}
                     title={hasFailed ? 'Часть правок не сохранилась — раскройте карточку' : undefined}
                   >
                     {total} шт.
                   </span>
-                  <svg className="stock-group__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                  <svg className="stock-card__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
                     <path d="M1 1L6 7L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
                 </button>
 
                 {isOpen && (
-                  <div className="stock-group__panel" id={panelId}>
-                    {variants.length === 1
-                      ? renderSizes(variants[0], false)
-                      : variants.map((variant) => (
-                          <section
-                            className={`stock-variant${variant.is_hidden ? ' stock-variant--hidden' : ''}`}
-                            key={variant.product_id}
-                          >
-                            <div className="stock-variant__head">
-                              <span className="stock-variant__img">
-                                {variant.image && <img src={imageUrl(variant.image)} alt="" />}
-                              </span>
-                              <span className="stock-variant__color">{colorLabel(variant)}</span>
-                              {variant.is_hidden && <span className="admin-row__badge">скрыт</span>}
-                              <span className="stock-variant__total">{variantTotal(variant)} шт.</span>
-                            </div>
-                            {renderSizes(variant, true)}
-                          </section>
-                        ))}
+                  <div className="stock-card__panel" id={panelId}>
+                    {renderSizes(product)}
                   </div>
                 )}
               </div>
