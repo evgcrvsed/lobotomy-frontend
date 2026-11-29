@@ -21,7 +21,12 @@ export default function Modal({
     document.body.style.overflow = 'hidden'
 
     function handleKeydown(e) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        // Esc в браузере ещё и останавливает загрузку страницы: без preventDefault
+        // закрытие окна заодно отменяло бы уход на страницу оплаты, пока та грузится
+        e.preventDefault()
+        onClose()
+      }
     }
     document.addEventListener('keydown', handleKeydown)
 

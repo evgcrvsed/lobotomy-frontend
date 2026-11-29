@@ -32,6 +32,10 @@
     max-width: 480px;
     animation: modalIn 0.2s ease;
 
+    /* Окно рендерится прямо внутри страницы (без портала) и иначе наследует
+       выравнивание контейнера: на «Оплата не прошла» текст вставал по центру */
+    text-align: left;
+
     /* Окно никогда не выше экрана: шапка фиксирована, контент скроллится внутри */
     max-height: calc(100vh - 48px);
     display: flex;
@@ -130,6 +134,14 @@
     box-shadow: var(--focus-ring);
 }
 
+/* Окно с одним текстом, без формы */
+.modal__text {
+    padding: 20px 24px 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-black);
+}
+
 /* Кнопки прилипают к низу и видны даже при прокрутке длинной формы */
 .modal__actions {
     display: flex;
@@ -151,7 +163,8 @@
         padding: 16px 16px 14px;
     }
 
-    .modal__form {
+    .modal__form,
+    .modal__text {
         padding: 16px 16px 20px;
     }
 

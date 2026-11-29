@@ -4,6 +4,7 @@ import { api, imageUrl } from '../api/client'
 import { errorTextFrom } from '../api/errors'
 import { getToken } from '../auth'
 import DolyameBadge from '../components/DolyameBadge'
+import PaymentRedirectModal from '../components/PaymentRedirectModal'
 import { MAX_QTY, changeCartSize, getCart, removeFromCart, setCartQty } from '../cart'
 import { deliveryTexts, formatPrice, plural } from '../constants'
 import { rememberGuestOrder } from '../guestOrders'
@@ -23,6 +24,7 @@ export default function CheckoutPage() {
   const [refsStatus, setRefsStatus] = useState('loading')
   const [chartSrc, setChartSrc] = useState(null)
   const [paying, setPaying] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
   const [authorized, setAuthorized] = useState(false)
   const [form, setForm] = useState({
     fullName: '',
@@ -188,6 +190,7 @@ export default function CheckoutPage() {
       // запоминаем до перехода на оплату: если гость не вернётся с чека,
       // номер всё равно останется у него на устройстве
       if (!authorized) rememberGuestOrder(number)
+      setRedirecting(true) // подсказка про VPN, если страница банка не откроется
       window.location.href = payment_url // уходим на страницу оплаты Т-Банка
     } catch {
       // запрос не дошёл вовсе: без этого fetch падал молча и человек
@@ -390,6 +393,8 @@ export default function CheckoutPage() {
           </button>
         </div>
       )}
+
+      <PaymentRedirectModal open={redirecting} onClose={() => setRedirecting(false)} />
     </div>
   )
 }

@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { errorTextFrom } from '../api/errors'
 import { ORDER_STATUS_LABELS, formatDateTime, formatPrice, orderStatusKey } from '../constants'
+import PaymentRedirectModal from './PaymentRedirectModal'
 import '../styles/pages/orders.css'
 
 export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
   const [paying, setPaying] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
 
   async function pay() {
     setPaying(true)
@@ -16,7 +18,9 @@ export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
         alert('Не удалось перейти к оплате: ' + (await errorTextFrom(res)))
         return
       }
-      window.location.href = (await res.json()).payment_url
+      const { payment_url } = await res.json()
+      setRedirecting(true) // подсказка про VPN, если страница банка не откроется
+      window.location.href = payment_url
     } finally {
       setPaying(false)
     }
@@ -82,6 +86,8 @@ export default function OrderView({ order, linkTo, deliveryLabels = {} }) {
           {paying ? 'Переходим к оплате...' : 'Оплатить'}
         </button>
       )}
+
+      <PaymentRedirectModal open={redirecting} onClose={() => setRedirecting(false)} />
     </div>
   )
 }

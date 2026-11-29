@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/client'
 import { errorTextFrom } from '../api/errors'
+import PaymentRedirectModal from '../components/PaymentRedirectModal'
 import '../styles/pages/orders.css'
 
 export default function CheckoutFailPage() {
   const { number } = useParams()
   const [paying, setPaying] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
 
   /** Заказ уже создан — повторяем оплату по нему, а не оформляем заново. */
   async function retry() {
@@ -17,7 +19,9 @@ export default function CheckoutFailPage() {
         alert('Не удалось вернуться к оплате: ' + (await errorTextFrom(res)))
         return
       }
-      window.location.href = (await res.json()).payment_url
+      const { payment_url } = await res.json()
+      setRedirecting(true) // подсказка про VPN, если страница банка не откроется
+      window.location.href = payment_url
     } finally {
       setPaying(false)
     }
@@ -51,6 +55,8 @@ export default function CheckoutFailPage() {
           В каталог
         </Link>
       </div>
+
+      <PaymentRedirectModal open={redirecting} onClose={() => setRedirecting(false)} />
     </div>
   )
 }
