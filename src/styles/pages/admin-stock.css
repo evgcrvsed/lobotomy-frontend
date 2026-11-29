@@ -1,0 +1,338 @@
+/* ============================================================
+   ADMIN — СКЛАД: остатки по размерам
+   Список и фильтры — общие из admin.css, здесь только своё
+   ============================================================ */
+
+/* ---- Карточка изделия ---- */
+.stock-group {
+    background-color: var(--color-white);
+}
+
+/* Вся шапка — одна кнопка: раскрыть можно щелчком по любому месту */
+.stock-group__head {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto 12px;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    padding: 16px 20px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.stock-group__head:hover { background-color: var(--color-bg); }
+
+.stock-group__head:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--color-black);
+}
+
+.stock-group__img {
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    background-color: var(--color-placeholder-2);
+}
+
+.stock-group__img img,
+.stock-variant__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.stock-group__text {
+    min-width: 0;
+}
+
+.stock-group__name {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-black);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* flex, а не строка текста: на узком экране бейдж «скрыт» переносится целиком
+   и встаёт ровно под коллекцией, а не с отступом посреди строки */
+.stock-group__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+/* отступ слева у бейджа из admin.css здесь не нужен — его даёт gap */
+.stock-group__meta .admin-row__badge { margin-left: 0; }
+
+.stock-group__total {
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.stock-group__total--zero { color: var(--color-muted); }
+
+/* Внутри свёрнутой карточки что-то не сохранилось — видно и без раскрытия */
+.stock-group--failed .stock-group__total { color: var(--color-danger); }
+
+.stock-group--failed .stock-group__total::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background-color: var(--color-danger);
+}
+
+.stock-group__chevron {
+    width: 12px;
+    height: 8px;
+    color: var(--color-muted);
+    transition: transform var(--transition-fast);
+}
+
+.stock-group--open .stock-group__chevron { transform: rotate(180deg); }
+
+/* Снято с витрины целиком — как в каталоге: приглушаем фото и название */
+.stock-group--hidden .stock-group__img,
+.stock-group--hidden .stock-group__name {
+    opacity: 0.4;
+}
+
+/* Отступ слева — под фото в шапке: размеры начинаются ровно под названием */
+.stock-group__panel {
+    padding: 4px 20px 22px 112px;
+}
+
+/* ---- Цвет внутри карточки ---- */
+.stock-variant + .stock-variant {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-border);
+}
+
+.stock-variant__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.stock-variant__img {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--color-placeholder-2);
+}
+
+.stock-variant__color {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-black);
+}
+
+/* Бейдж «скрыт» — такой же, как в шапке карточки: там он наследует заглавные
+   буквы от подписи коллекции. Отступ слева из admin.css здесь даёт gap */
+.stock-variant__head .admin-row__badge {
+    margin-left: 0;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.stock-variant--hidden .stock-variant__img { opacity: 0.4; }
+
+.stock-variant__total {
+    margin-left: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--color-muted);
+}
+
+/* ---- Размеры ---- */
+.stock-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+}
+
+.stock-size {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.stock-size__label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-black);
+}
+
+.stock-size--empty .stock-size__label,
+.stock-size--empty .stepper__input {
+    color: var(--color-muted);
+}
+
+/* Размер убрали из карточки, а вещи числятся: видно, что это хвост, а не обычный размер */
+.stock-size--retired .stepper { border-style: dashed; }
+
+.stock-size__note {
+    font-size: 10px;
+    color: var(--color-danger);
+    cursor: help;
+}
+
+/* Пока число летит на сервер */
+.stock-size--saving .stepper__input { opacity: 0.5; }
+
+/* ---- «−  число  +» ---- */
+.stepper {
+    display: inline-flex;
+    align-items: stretch;
+    height: 36px;
+    background-color: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition-fast);
+}
+
+.stepper:hover { border-color: var(--color-border-hover); }
+.stepper:focus-within { border-color: var(--color-black); }
+
+/* Не сохранилось — на экране уже то, что в базе, а рамка показывает, где был сбой.
+   Стоит после :hover и :focus-within: специфичность та же, и иначе рамка гасла бы
+   ровно тогда, когда на неё смотрят, — курсор и фокус ещё на кнопке */
+.stock-size--failed .stepper { border-color: var(--color-danger); }
+
+.stepper__btn {
+    width: 34px;
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1;
+    color: var(--color-black);
+    background: none;
+    border: none;
+    cursor: pointer;
+    /* двойной тап по «+» на телефоне не должен увеличивать страницу */
+    touch-action: manipulation;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.stepper__btn:hover:not([aria-disabled='true']) { background-color: var(--color-bg); }
+
+.stepper__btn:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: -2px;
+}
+
+/* aria-disabled, а не :disabled — см. QuantityStepper: кнопка на границе
+   остаётся в фокусе, просто ничего не делает */
+.stepper__btn[aria-disabled='true'] {
+    color: var(--color-muted-light);
+    cursor: default;
+}
+
+/* Ширина — под шесть цифр (потолок 100 000): лишний ноль-опечатка должен
+   быть виден в самом поле, а не обрезан */
+.stepper__input {
+    width: 64px;
+    /* без отступов: шесть цифр занимают ~59px, а от краёв число и так отделяют рамки */
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--color-black);
+    background: none;
+    border: none;
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    border-radius: 0;
+    outline: none;
+}
+
+/* ---- Ошибка сохранения ----
+   Прилипает к низу экрана: правят обычно где-то в середине длинного списка,
+   и надпись наверху страницы просто не увидели бы */
+.stock-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-white);
+    background-color: var(--color-danger);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-modal);
+    transform: translateX(-50%);
+}
+
+.stock-toast__close {
+    flex-shrink: 0;
+    padding: 0 2px;
+    font-size: 18px;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .stock-group__head {
+        grid-template-columns: 56px minmax(0, 1fr) auto 12px;
+        gap: 14px;
+        padding: 12px 16px;
+    }
+
+    .stock-group__img {
+        width: 56px;
+        height: 56px;
+    }
+
+    /* На телефоне название переносится, а не обрезается: у «zip-hoodie Acedia black»
+       и «…beige» цвет только в хвосте названия, и обрезанные они неотличимы */
+    .stock-group__name {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .stock-group__panel { padding: 4px 16px 18px; }
+
+    /* две клетки в ряд на 375px: шире зазор — и вторая уезжает на новую строку */
+    .stock-sizes { gap: 14px 12px; }
+
+    /* под палец: 36px на телефоне маловато */
+    .stepper { height: 40px; }
+    .stepper__btn { width: 40px; }
+}

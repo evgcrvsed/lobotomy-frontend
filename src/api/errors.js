@@ -24,6 +24,7 @@ const FIELD_LABELS = {
   product_id: 'Товар',
   size: 'Размер',
   qty: 'Количество',
+  quantity: 'Количество',
   price: 'Цена',
   code: 'Код',
   discount_percent: 'Скидка',

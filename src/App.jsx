@@ -14,6 +14,7 @@ import AdminOrdersPage from './pages/AdminOrdersPage'
 import AdminOrderEditPage from './pages/AdminOrderEditPage'
 import AdminStatsPage from './pages/AdminStatsPage'
 import AdminTrafficPage from './pages/AdminTrafficPage'
+import AdminStockPage from './pages/AdminStockPage'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import ContractOfferPage from './pages/ContractOfferPage'
 import RequireAdmin from './components/RequireAdmin'
@@ -81,6 +82,14 @@ function App() {
             element={
               <RequireAdmin>
                 <AdminTrafficPage />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="/admin/stock"
+            element={
+              <RequireAdmin>
+                <AdminStockPage />
               </RequireAdmin>
             }
           />

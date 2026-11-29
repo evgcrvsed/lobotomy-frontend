@@ -40,6 +40,18 @@ export const api = {
       body: JSON.stringify(data),
     }),
   deleteProduct: (id) => request(`/api/products/${id}`, { method: 'DELETE' }),
+  // Склад: все товары с количеством по размерам. null — не загрузилось
+  getStock: () => request('/api/stock/').then((r) => (r.ok ? r.json() : null)),
+  // Ставит количество одного размера целиком, а не прибавляет: повтор того же
+  // запроса ничего не ломает. size — подпись размера, у товара без размеров пустая.
+  // expected — число, от которого считали: если в базе уже другое (поменяли
+  // в другом окне), сервер ответит 409 и ничего не запишет
+  setStock: (productId, size, quantity, expected) =>
+    request(`/api/stock/${productId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ size, quantity, expected }),
+    }),
   // только флаг витрины: полная форма товара для этого не нужна
   setProductHidden: (id, isHidden) =>
     request(`/api/products/${id}/visibility`, {

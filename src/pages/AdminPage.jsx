@@ -651,6 +651,9 @@ export default function AdminPage() {
             <Link to="/admin/orders" className="btn btn--outline">
               Заказы
             </Link>
+            <Link to="/admin/stock" className="btn btn--outline">
+              Склад
+            </Link>
             <Link to="/admin/stats" className="btn btn--outline">
               Статы
             </Link>
