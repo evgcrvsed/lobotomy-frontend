@@ -284,6 +284,13 @@ export default function AdminStockPage() {
     return collections.find((c) => c.id === id)?.name ?? ''
   }
 
+  /** Адрес карточки товара на витрине — как в списке каталога. null — нет slug
+   *  у товара или его коллекции: ссылка вела бы в никуда, и название остаётся текстом */
+  function productHref(product) {
+    const colSlug = collections.find((c) => c.id === product.collection_id)?.slug
+    return colSlug && product.slug ? `/${colSlug}/${product.slug}` : null
+  }
+
   const productTotal = (product) =>
     product.sizes.reduce((sum, s) => sum + (quantities[cellKey(product.product_id, s.size)] ?? 0), 0)
 
@@ -379,10 +386,10 @@ export default function AdminStockPage() {
             // свёрнутая карточка тоже должна показывать, что внутри что-то не сохранилось
             const hasFailed = product.sizes.some((s) => failed.has(cellKey(product.product_id, s.size)))
             const panelId = `stock-panel-${product.product_id}`
+            const href = productHref(product)
             // цвет — в подписи: одноимённые товары разного цвета только им и различаются
-            const meta = [getCollectionName(product.collection_id), product.color?.trim()]
-              .filter(Boolean)
-              .join(' · ')
+            const color = product.color?.trim()
+            const meta = [getCollectionName(product.collection_id), color].filter(Boolean).join(' · ')
             const classes = [
               'stock-card',
               isOpen && 'stock-card--open',
@@ -392,18 +399,28 @@ export default function AdminStockPage() {
 
             return (
               <div key={product.product_id} className={classes.filter(Boolean).join(' ')}>
-                <button
-                  type="button"
-                  className="stock-card__head"
-                  aria-expanded={isOpen}
-                  aria-controls={isOpen ? panelId : undefined}
-                  onClick={() => toggle(product.product_id)}
-                >
+                <div className="stock-card__head">
                   <span className="stock-card__img">
                     {product.image && <img src={imageUrl(product.image)} alt="" />}
                   </span>
                   <span className="stock-card__text">
-                    <span className="stock-card__name">{product.name}</span>
+                    <span className="stock-card__name">
+                      {href ? (
+                        // в новой вкладке, как в каталоге: со склада уходят посмотреть
+                        // карточку и возвращаются к недосчитанному списку
+                        <Link
+                          className="stock-card__link"
+                          to={href}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Открыть карточку товара в новой вкладке"
+                        >
+                          {product.name}
+                        </Link>
+                      ) : (
+                        product.name
+                      )}
+                    </span>
                     <span className="stock-card__meta">
                       {meta}
                       {product.is_hidden && <span className="admin-row__badge">скрыт</span>}
@@ -415,10 +432,23 @@ export default function AdminStockPage() {
                   >
                     {total} шт.
                   </span>
-                  <svg className="stock-card__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
-                    <path d="M1 1L6 7L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                </button>
+                  {/* Кнопка растянута на всю шапку (::after в CSS): раскрыть карточку можно
+                      щелчком по любому месту, а ссылка на товар лежит поверх кнопки.
+                      Положить ссылку внутрь button нельзя — вложенные ссылки и кнопки
+                      в HTML запрещены, и браузеры обрабатывают такие щелчки как попало */}
+                  <button
+                    type="button"
+                    className="stock-card__toggle"
+                    aria-expanded={isOpen}
+                    aria-controls={isOpen ? panelId : undefined}
+                    aria-label={`Размеры: ${[product.name, color].filter(Boolean).join(', ')}`}
+                    onClick={() => toggle(product.product_id)}
+                  >
+                    <svg className="stock-card__chevron" viewBox="0 0 12 8" fill="none" aria-hidden="true">
+                      <path d="M1 1L6 7L11 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                  </button>
+                </div>
 
                 {isOpen && (
                   <div className="stock-card__panel" id={panelId}>
