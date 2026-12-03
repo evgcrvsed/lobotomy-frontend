@@ -1000,7 +1000,7 @@ export default function AdminPage() {
                 value={form.costPrice}
                 onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
               />
-              <span className="modal__hint">Необязательно. Покупатель её не видит — только админка</span>
+              <span className="modal__hint">Необязательно. Чисто для подсчёта в экселе.</span>
             </div>
           </div>
 
