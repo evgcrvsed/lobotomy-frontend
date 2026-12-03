@@ -26,6 +26,7 @@ const FIELD_LABELS = {
   qty: 'Количество',
   quantity: 'Количество',
   price: 'Цена',
+  cost_price: 'Себестоимость',
   code: 'Код',
   discount_percent: 'Скидка',
   max_activations: 'Количество активаций',

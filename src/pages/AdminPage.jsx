@@ -48,6 +48,7 @@ const EMPTY_FORM = {
   color: '',
   weight: '',
   price: '',
+  costPrice: '',
   sortOrder: '',
   isHidden: false,
   imageMain: null,
@@ -393,7 +394,8 @@ export default function AdminPage() {
   }
 
   async function openEditModal(productId) {
-    const product = await api.getProduct(productId)
+    // админская карточка: в ней есть себестоимость, которой нет в публичной
+    const product = await api.getAdminProduct(productId)
     if (!product) return
 
     // у товара без размеров шапки тоже нет — подставляем заготовку,
@@ -411,6 +413,7 @@ export default function AdminPage() {
       color: product.color ?? '',
       weight: product.weight ?? '',
       price: product.price,
+      costPrice: String(product.cost_price ?? ''),
       sortOrder: String(product.sort_order ?? ''),
       isHidden: product.is_hidden,
       imageMain: product.images.find((i) => i.role === 'main')?.filename ?? null,
@@ -592,6 +595,9 @@ export default function AdminPage() {
       color: form.color.trim() || null,
       weight: form.weight.trim() || null,
       price: parseInt(form.price, 10),
+      // пусто — себестоимость не задана. Шлём всегда: PUT заменяет товар
+      // целиком, и без этого поля сохранение формы стирало бы её
+      cost_price: form.costPrice.trim() === '' ? null : parseInt(form.costPrice, 10),
       // пусто — бэкенд поставит товар в конец каталога
       sort_order: form.sortOrder.trim() === '' ? null : parseInt(form.sortOrder, 10),
       is_hidden: form.isHidden,
@@ -975,6 +981,26 @@ export default function AdminPage() {
               <span className="modal__hint">
                 Меньше — выше в каталоге. Просто давай тут каждому товару его номер по какому порядку он покажется и всё
               </span>
+            </div>
+          </div>
+
+          {/* Под ценой, чтобы сравнивать глазами. Публичный ответ API себестоимость
+              не содержит — она приходит только админке */}
+          <div className="modal__row">
+            <div className="modal__field">
+              <label className="modal__label" htmlFor="field-cost-price">
+                Себестоимость, ₽
+              </label>
+              <input
+                className="modal__input"
+                type="number"
+                id="field-cost-price"
+                placeholder="1500"
+                min="0"
+                value={form.costPrice}
+                onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+              />
+              <span className="modal__hint">Необязательно. Покупатель её не видит — только админка</span>
             </div>
           </div>
 
