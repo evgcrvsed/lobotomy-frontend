@@ -216,11 +216,11 @@ export default function AdminTrafficPage() {
           {views && views.products.length > 0 && (
             <section className="traffic-products">
               <h2 className="admin-media__title">Просмотры товаров</h2>
-              <p className="admin-media__hint">
-                Сколько раз за этот промежуток открывали карточку каждого товара. Повторное
-                открытие той же карточки в течение минуты не считается, ваши просмотры
-                под входом админа — тоже.
-              </p>
+              {/*<p className="admin-media__hint">*/}
+              {/*  Сколько раз за этот промежуток открывали карточку каждого товара. Повторное*/}
+              {/*  открытие той же карточки в течение минуты не считается, ваши просмотры*/}
+              {/*  под входом админа — тоже.*/}
+              {/*</p>*/}
               <ul className="traffic-products__list">
                 {views.products.map((p) => (
                   <li
