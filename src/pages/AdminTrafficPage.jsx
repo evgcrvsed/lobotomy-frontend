@@ -30,6 +30,7 @@ export default function AdminTrafficPage() {
   const period = usePeriod()
   const { range, invalid } = period
   const [stats, setStats] = useState(null)
+  const [views, setViews] = useState(null) // просмотры товаров за тот же период
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [hovered, setHovered] = useState(null) // ключ источника под курсором
@@ -44,10 +45,16 @@ export default function AdminTrafficPage() {
     setError(null)
     // stale защищает от гонки: ответ на прошлый период может прийти позже нового
     let stale = false
-    api.getTrafficStats(range.from, range.to).then((data) => {
+    Promise.all([
+      api.getTrafficStats(range.from, range.to),
+      // Просмотры товаров — довесок к странице: не загрузились — их секции просто
+      // не будет, а отчёт по источникам из-за этого ломаться не должен
+      api.getProductViews(range.from, range.to).catch(() => null),
+    ]).then(([data, productViews]) => {
       if (stale) return
       if (!data) setError('Не удалось загрузить статистику')
       setStats(data)
+      setViews(productViews)
       setLoading(false)
       setHovered(null)
     })
@@ -198,6 +205,34 @@ export default function AdminTrafficPage() {
                   <li className="traffic-hosts__item" key={h.host}>
                     <span className="traffic-hosts__host">{h.host}</span>
                     <span className="traffic-hosts__count">{h.visits}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Это уже не «откуда пришли», а «что смотрели»: считается каждое открытие
+              карточки, а не один заход на вкладку, поэтому с числами выше не сходится */}
+          {views && views.products.length > 0 && (
+            <section className="traffic-products">
+              <h2 className="admin-media__title">Просмотры товаров</h2>
+              <p className="admin-media__hint">
+                Сколько раз за этот промежуток открывали карточку каждого товара. Повторное
+                открытие той же карточки в течение минуты не считается, ваши просмотры
+                под входом админа — тоже.
+              </p>
+              <ul className="traffic-products__list">
+                {views.products.map((p) => (
+                  <li
+                    className={`traffic-products__item${p.views === 0 ? ' traffic-products__item--zero' : ''}`}
+                    key={p.product_id}
+                  >
+                    <span className="traffic-products__name">
+                      {p.name}
+                      {/* цвет — в подписи: одноимённые товары разного цвета только им и различаются */}
+                      {p.color?.trim() && <span className="traffic-products__color"> · {p.color.trim()}</span>}
+                    </span>
+                    <span className="traffic-products__count">{p.views}</span>
                   </li>
                 ))}
               </ul>

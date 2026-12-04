@@ -150,6 +150,46 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* ---- Просмотры товаров ---- */
+.traffic-products { margin-top: 40px; }
+
+/* Одним столбцом, а не плиткой, как площадки выше: это рейтинг, и читать его
+   надо сверху вниз — в плитке глаз скачет по строкам */
+.traffic-products__list {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-white);
+    font-size: 13px;
+}
+
+.traffic-products__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.traffic-products__item:last-child { border-bottom: none; }
+
+/* товар, который за период не открывали: строка остаётся, но не спорит с остальными */
+.traffic-products__item--zero { color: var(--color-muted); }
+
+.traffic-products__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.traffic-products__color { color: var(--color-muted); }
+
+.traffic-products__count {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 700px) {
     .traffic {
         grid-template-columns: 1fr;

@@ -28,6 +28,9 @@ export const api = {
   // То же плюс себестоимость — только под админским токеном. Публичная
   // карточка её не отдаёт: по ней видна наценка
   getAdminProduct: (id) => request(`/api/products/admin/${id}`).then((r) => (r.ok ? r.json() : null)),
+  // Бэкенд считает каждый такой запрос просмотром карточки (см. «Просмотры товаров»
+  // в админке). Звать только со страницы товара: любой другой вызов — подгрузка
+  // заранее, проверка корзины — молча завысит счётчик. Для остального есть getProduct
   getProductBySlug: (slug) =>
     request(`/api/products/slug/${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)),
   createProduct: (data) =>
@@ -160,6 +163,12 @@ export const api = {
   // откуда пришли посетители за период
   getTrafficStats: (dateFrom, dateTo) =>
     request(`/api/visits/stats?date_from=${dateFrom}&date_to=${dateTo}`).then((r) =>
+      r.ok ? r.json() : null
+    ),
+  // Сколько раз открывали карточку каждого товара за период. Отдельной отметки
+  // «товар открыли» фронт не шлёт: просмотр считает сам запрос getProductBySlug
+  getProductViews: (dateFrom, dateTo) =>
+    request(`/api/visits/products?date_from=${dateFrom}&date_to=${dateTo}`).then((r) =>
       r.ok ? r.json() : null
     ),
   // Отметка о заходе. Ответ не читаем и ошибку глотаем: счётчик посетителей
