@@ -137,10 +137,25 @@
     flex-wrap: wrap;
 }
 
-.admin-order__tracking-row .modal__input { flex: 1 1 220px; min-width: 0; }
+/* трек — одно число на 10–14 цифр, растягивать поле на всю строку незачем */
+.admin-order__tracking-row .modal__input { flex: 1 1 200px; max-width: 320px; min-width: 0; }
 .admin-order__tracking-row .btn { flex-shrink: 0; white-space: nowrap; }
 
 .admin-order__cdek { margin-top: 8px; }
+
+.admin-order__head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* без min-width: 0 колонка грида не сжимается уже своего содержимого,
+   и длинная почта или название товара выталкивают карточку за край */
+.admin-order__col {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 
 @media (max-width: 900px) {
     .admin-order__body {
@@ -148,19 +163,41 @@
         gap: 16px;
     }
 
-    .admin-order__col--total { text-align: left; }
+    .admin-order__col--total { text-align: left; min-width: 0; }
 }
 
 @media (max-width: 560px) {
-    .admin-order__body { grid-template-columns: 1fr; }
-    .admin-order__tracking-row { flex-direction: column; align-items: stretch; }
-}
+    .admin-order { padding: 14px 14px 16px; }
 
-.admin-order__head-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
+    /* номер с датой — сверху, кнопка и статус — строкой ниже */
+    .admin-order__head {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-order__head-right {
+        flex-shrink: 1;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .admin-order__body { grid-template-columns: 1fr; gap: 14px; }
+
+    /* Раньше тут был flex-direction: column — и flex-basis 220px у поля
+       становился его высотой. Сеткой проще: поле на всю ширину,
+       кнопки под ним по две в ряд */
+    .admin-order__tracking-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .admin-order__tracking-row .modal__input {
+        grid-column: 1 / -1;
+        max-width: none;
+    }
+
+    /* третья кнопка («Статус СДЭК») одна в своём ряду — пусть займёт его целиком */
+    .admin-order__tracking-row .btn:nth-child(4) { grid-column: 1 / -1; }
 }
 
 /* ---- Дозаказ: черновые позиции в редакторе заказа ---- */

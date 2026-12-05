@@ -237,7 +237,7 @@ export default function AdminOrdersPage() {
         <input
           className="admin-orders__search-input"
           type="search"
-          placeholder="Поиск по номеру, ФИО, почте или телефону"
+          placeholder="Номер, ФИО, почта или телефон"
           aria-label="Поиск заказов"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

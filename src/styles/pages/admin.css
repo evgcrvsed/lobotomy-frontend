@@ -57,6 +57,36 @@
     border-bottom-color: var(--color-black);
 }
 
+/* На узком экране вкладки в одну строку не влезают и тянут страницу вбок.
+   Переносить вкладки с подчёркиванием некрасиво — превращаем их в «таблетки»:
+   все видны сразу, активная залита */
+@media (max-width: 768px) {
+    .admin-filters {
+        flex-wrap: wrap;
+        gap: 6px;
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-top: 12px;
+        margin-bottom: 16px;
+    }
+
+    .admin-filter {
+        margin-bottom: 0;
+        padding: 6px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        white-space: nowrap;
+    }
+
+    .admin-filter--active {
+        background-color: var(--color-black);
+        border-color: var(--color-black);
+        color: var(--color-white);
+    }
+
+    .admin-filter--active:hover { color: var(--color-white); }
+}
+
 /* Product list */
 .admin-list {
     display: flex;
