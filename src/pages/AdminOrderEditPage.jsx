@@ -5,6 +5,7 @@ import { errorTextFrom } from '../api/errors'
 import {
   CONFIRM_HOLD_DAYS,
   ORDER_STATUS_LABELS,
+  buyerContacts,
   deliveryTexts,
   formatDateTime,
   formatPrice,
@@ -40,8 +41,9 @@ export default function AdminOrderEditPage() {
   }, [number])
 
   useEffect(() => {
-    Promise.all([api.getOrder(number), api.getProducts(), api.getDeliveryMethods()]).then(
-      ([{ order: ord }, prods, dm]) => {
+    // getAdminOrder, а не getOrder: админский ответ несёт ещё и контакты покупателя
+    Promise.all([api.getAdminOrder(number), api.getProducts(), api.getDeliveryMethods()]).then(
+      ([ord, prods, dm]) => {
         if (!ord) {
           setState('notfound')
           return
@@ -72,6 +74,7 @@ export default function AdminOrderEditPage() {
 
   // банк держит деньги и ждёт, пока продавец подтвердит списание в кабинете Т-Банка
   const awaiting = orderStatusKey(order) === 'awaiting'
+  const contacts = buyerContacts(order)
   const texts = deliveryTexts(methods, form.delivery_method)
   const fields = [
     { key: 'full_name', label: 'ФИО', placeholder: 'Иванов Иван Иванович' },
@@ -268,6 +271,20 @@ export default function AdminOrderEditPage() {
               />
             </div>
           ))}
+
+          {/* Telegram и ВКонтакте покупатель вписывает сам в профиле, к заказу они
+              не относятся — поэтому здесь только для связи и не правятся.
+              У гостевого заказа профиля нет, и блок не показывается */}
+          {contacts.length > 0 && (
+            <div className="checkout__field admin-order__contacts">
+              <span className="checkout__label">Контакты из профиля</span>
+              {contacts.map(({ label, value }) => (
+                <p className="admin-order__text" key={label}>
+                  {label}: {value}
+                </p>
+              ))}
+            </div>
+          )}
 
           <div className="checkout__field">
             <span className="checkout__label">Способ доставки</span>

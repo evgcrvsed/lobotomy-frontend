@@ -33,6 +33,15 @@ export const orderStatusKey = (order) =>
 /** Сколько у продавца времени подтвердить заблокированную оплату — дальше холд снимается */
 export const CONFIRM_HOLD_DAYS = 3
 
+/** Контакты покупателя в мессенджерах — для админки: [{ label, value }], только заполненные.
+ *  Берутся из профиля (их вписывает сам покупатель), а не из заказа, поэтому приходят
+ *  лишь в админских ответах и у гостевого заказа пустые — см. OrderAdminResponse на бэкенде. */
+export const buyerContacts = (order) =>
+  [
+    { label: 'Telegram', value: order.contact_tg },
+    { label: 'ВКонтакте', value: order.contact_vk },
+  ].filter((contact) => contact.value)
+
 // Откуда пришёл посетитель. Ключи и порядок — те же, что в SOURCE_RULES
 // в backend/services/visit_service.py.
 //

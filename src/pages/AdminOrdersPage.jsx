@@ -5,6 +5,7 @@ import { errorTextFrom } from '../api/errors'
 import {
   CONFIRM_HOLD_DAYS,
   ORDER_STATUS_LABELS,
+  buyerContacts,
   deliveryLabels,
   formatDateTime,
   formatPrice,
@@ -320,6 +321,12 @@ export default function AdminOrdersPage() {
                   <span className="admin-order__label">Покупатель</span>
                   {order.full_name && <p className="admin-order__text">{order.full_name}</p>}
                   <p className="admin-order__text">{order.email}</p>
+                  {/* Telegram и ВКонтакте — из профиля покупателя, если он их вписал */}
+                  {buyerContacts(order).map(({ label, value }) => (
+                    <p className="admin-order__text" key={label}>
+                      {label}: {value}
+                    </p>
+                  ))}
                 </div>
 
                 <div className="admin-order__col">

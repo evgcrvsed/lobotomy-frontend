@@ -14,11 +14,20 @@ import '../styles/pages/profile.css'
 // Пока настройка не загрузилась (или бэкенд молчит) — то же, что на бэкенде
 const DEFAULT_GREETING = '? ? ?'
 
-// Порядок как на оформлении заказа — данные там и тут одни и те же
+// Столько символов бэкенд принимает в контактах (UserUpdate в backend/schemas/user.py).
+// Поле просто не даёт набрать больше — иначе сохранение молча упало бы с 422
+const MAX_CONTACT = 100
+
+// Порядок как на оформлении заказа — данные там и тут одни и те же.
+// Исключение — Telegram и ВКонтакте: они есть только здесь, в оформлении их нет
 const FIELDS = [
   { key: 'full_name', label: 'ФИО', placeholder: 'Иванов Иван Иванович', type: 'text', autoComplete: 'name' },
   { key: 'email', label: 'Почта', placeholder: 'hello@example.com', type: 'email', autoComplete: 'email', readOnly: true },
   { key: 'phone', label: 'Телефон', placeholder: '+7 900 000-00-00', type: 'tel', autoComplete: 'tel' },
+  // Необязательные контакты, формат свободный: ник или ссылка. autoCapitalize —
+  // чтобы телефон не делал первую букву ника заглавной
+  { key: 'contact_tg', label: 'Telegram', placeholder: '@username', type: 'text', autoComplete: 'off', autoCapitalize: 'none', maxLength: MAX_CONTACT },
+  { key: 'contact_vk', label: 'ВКонтакте', placeholder: 'vk.com/username', type: 'text', autoComplete: 'off', autoCapitalize: 'none', maxLength: MAX_CONTACT },
   { key: 'country', label: 'Страна', placeholder: 'Россия', type: 'text', autoComplete: 'country-name' },
   { key: 'city', label: 'Город', placeholder: 'Москва', type: 'text', autoComplete: 'address-level2' },
   { key: 'address', label: 'Адрес', placeholder: 'ул. Пушкина, д. 1, кв. 2', type: 'text', autoComplete: 'street-address' },
@@ -222,7 +231,7 @@ export default function ProfilePage() {
 
       <Modal open={modalOpen} titleId="modalTitle" title="Личная информация" onClose={() => setModalOpen(false)}>
         <form className="modal__form" onSubmit={handleSubmit} noValidate>
-          {FIELDS.map(({ key, label, placeholder, type, autoComplete, inputMode, readOnly }) => (
+          {FIELDS.map(({ key, label, placeholder, type, autoComplete, autoCapitalize, inputMode, maxLength, readOnly }) => (
             <div className="modal__field" key={key}>
               <label className="modal__label" htmlFor={`field-${key}`}>
                 {label}
@@ -234,7 +243,9 @@ export default function ProfilePage() {
                 name={key}
                 placeholder={placeholder}
                 autoComplete={autoComplete}
+                autoCapitalize={autoCapitalize}
                 inputMode={inputMode}
+                maxLength={maxLength}
                 readOnly={readOnly}
                 title={readOnly ? 'Почта подтверждена при входе и не меняется' : undefined}
                 value={form[key] || ''}

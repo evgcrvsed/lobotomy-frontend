@@ -135,6 +135,10 @@ export const api = {
       order: r.ok ? await r.json() : null,
       denied: r.status === 403,
     })),
+  // То же плюс контакты покупателя из профиля (Telegram, ВКонтакте) — только под
+  // админским токеном, для карточки редактирования. Публичный getOrder их не отдаёт
+  getAdminOrder: (number) =>
+    request(`/api/orders/admin/${encodeURIComponent(number)}`).then((r) => (r.ok ? r.json() : null)),
   // при недоступном бэкенде — пустой объект, страницы подставят свои умолчания
   getSettings: () => request('/api/settings/').then((r) => (r.ok ? r.json() : {})),
   updateSetting: (key, value) =>
